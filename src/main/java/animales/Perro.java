@@ -4,10 +4,10 @@ public class Perro extends Animal {
     private String tamano;
     private double costeAlimento;
 
-    public Perro(String id, String especie, String nombre, int edad, boolean vacunado, String tamano, double costeAlimento) {
+    public Perro(String id, String especie, String nombre, int edad, boolean vacunado, double costeAlimento, String tamano) {
         super(id, especie, nombre, edad, vacunado);
-        this.tamano = tamano;
         this.costeAlimento = costeAlimento;
+        this.tamano = tamano;
     }
 
     public String getTamano() {
@@ -28,7 +28,7 @@ public class Perro extends Animal {
 
     @Override
     public String toString() {
-        return super.toString() + ", tamaño=" + tamano + ", costeAlimento=" + costeAlimento + "}";
+        return super.toString() + ";" + tamano + ";" + costeAlimento;
  
     }
     

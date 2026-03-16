@@ -1,5 +1,14 @@
 package animales;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileNotFoundException;
+import java.io.FileReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -9,7 +18,27 @@ public class Animales {
     static Scanner teclado = new Scanner(System.in);
     static String opcion;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws FileNotFoundException {
+
+        try {
+            BufferedReader br = new BufferedReader(new FileReader("protectora.txt"));
+            String linea = br.readLine();
+            while((linea != null)){
+                String[] partes = linea.split(";");
+                
+                if(linea.startsWith("p") || linea.startsWith("P")){
+                     Perro p = new Perro(partes[0], partes[1], partes[2], Integer.parseInt(partes[3]), Boolean.parseBoolean(partes[4]), Double.parseDouble(partes[5]), partes[6]);
+                    animales.add(p);
+                }else if(linea.startsWith("g") || linea.startsWith("G")){
+                    Gato g = new Gato(partes[0], partes[1], partes[2], Integer.parseInt(partes[3]), Boolean.parseBoolean(partes[4]), Double.parseDouble(partes[5]), Double.parseDouble(partes[6]));
+                    animales.add(g);
+                }else{
+                    System.out.println("Se ha producido un error al cargar los datos");
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         do {
             opcion = cargarMenu();
             switch (opcion) {
@@ -26,6 +55,7 @@ public class Animales {
                     gastoMensual();
                     break;
                 case "0":
+                    escribirArchivo();
                     break;
                 default:
                     System.out.println("Opción inválida, vuelva a intentarlo");
@@ -33,6 +63,20 @@ public class Animales {
 
         } while (!opcion.equals("0"));
 
+    }
+
+    static void escribirArchivo() {
+        Path ruta = Path.of("protectora.txt");
+
+        //escribo nun arquivo os animais no ArrayList
+        try (BufferedWriter bw = Files.newBufferedWriter(ruta, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND)) {
+            for (Animal a : animales) {
+                bw.write(a.toString() + "\n");
+            }
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     static String cargarMenu() {
@@ -70,43 +114,48 @@ public class Animales {
         System.out.println("COSTE DIARIO DEL ALIMENTO: ");
         cA = teclado.nextDouble();
         teclado.nextLine();
-        
+
         if (id.startsWith("P") || id.startsWith("p")) {
             especie = "perro";
             System.out.println("TAMAÑO: (PEQUEÑO/MEDIANO/GRANDE)");
             tamano = teclado.nextLine();
-            Perro p = new Perro(id, especie, nombre, edad, vacunado, tamano, cA);
+            Perro p = new Perro(id, especie, nombre, edad, vacunado, cA, tamano);
             animales.add(p);
         } else if (id.startsWith("G") || id.startsWith("g")) {
             especie = "gato";
             System.out.println("COSTE VETERINARIO: ");
-            cV = teclado.nextDouble(); 
+            cV = teclado.nextDouble();
             teclado.nextLine();
-            Gato g = new Gato(id, especie, nombre, edad, vacunado, cV, cA);
+            Gato g = new Gato(id, especie, nombre, edad, vacunado, cA, cV);
             animales.add(g);
+        } else{
+            System.out.println("ID no válido, inténtelo de nuevo.");
         }
     }
 
     static void bajas() {
         System.out.println("ID DEL ANIMAL A BORRAR: ");
         String baja = teclado.nextLine();
-        for(Animal a: animales){
-            if(a.getId().equals(baja))  animales.remove(a);
-            else System.out.println("No se ha encontrado el animal");
+        for (Animal a : animales) {
+            if (a.getId().equals(baja)) {
+                animales.remove(a);
+            } else {
+                System.out.println("No se ha encontrado el animal");
+            }
         }
     }
 
     static void listar() {
         System.out.println("LISTADO DE ANIMALES:");
-        for(Animal a: animales){
-            System.out.println(a.toString()); 
+        for (Animal a : animales) {
+            System.out.println(a.toString());
         }
 
     }
 
     static void gastoMensual() {
         double gasto = 0;
-        for(Animal a: animales){
+        for (Animal a : animales) {
             gasto += a.calcularCosteMensual();
         }
         System.out.println("El coste mensual total es: " + gasto);

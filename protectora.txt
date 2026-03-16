@@ -1,0 +1,2 @@
+P1;perro;POPI;4;true;2.0;4.0
+G1;gato;FUFI;3;false;25.0;4.0

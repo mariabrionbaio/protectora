@@ -57,7 +57,7 @@ public abstract class Animal {
 
     @Override
     public String toString() {
-        return "Animal{id=" + id + ", especie=" + especie + ", nombre=" + nombre + ", edad=" + edad + ", vacunado=" + vacunado;
+        return id + ";" + especie + ";" + nombre + ";" + edad + ";" + vacunado;
     }
 
     @Override
